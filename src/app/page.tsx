@@ -17,6 +17,11 @@ import {
   Cpu,
   Clock,
   Activity,
+  Zap,
+  ShieldCheck,
+  Server,
+  ArrowUpRight,
+  HardDrive,
 } from 'lucide-react';
 
 interface RouterItem {
@@ -102,7 +107,6 @@ export default function HomePage() {
   const [loading, setLoading] = useState(false);
   const [statusMsg, setStatusMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
-  // Router form
   const [routerForm, setRouterForm] = useState({
     name: '',
     host: '',
@@ -113,7 +117,6 @@ export default function HomePage() {
     dnsName: 'hotspot.lulut.net',
   });
 
-  // Voucher form
   const [voucherForm, setVoucherForm] = useState({
     profileName: '',
     quantity: 10,
@@ -287,33 +290,42 @@ export default function HomePage() {
     { key: 'generate', label: 'Generate Voucher', icon: <Ticket className="w-4 h-4" /> },
     { key: 'active', label: 'Active Users', icon: <Wifi className="w-4 h-4" /> },
     { key: 'users', label: 'Hotspot Users', icon: <Users className="w-4 h-4" /> },
-    { key: 'reports', label: 'Reports', icon: <BarChart3 className="w-4 h-4" /> },
+    { key: 'reports', label: 'Sales Report', icon: <BarChart3 className="w-4 h-4" /> },
     { key: 'routers', label: 'Routers', icon: <RouterIcon className="w-4 h-4" /> },
   ];
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col md:flex-row">
+    <div className="min-h-screen bg-[#070B14] text-slate-100 flex flex-col md:flex-row relative overflow-x-clip">
+      {/* Subtle Ambient Glow */}
+      <div className="pointer-events-none fixed inset-0 overflow-hidden print:hidden">
+        <div className="absolute -top-40 -left-40 w-96 h-96 bg-cyan-500/10 rounded-full blur-3xl" />
+        <div className="absolute top-1/3 -right-40 w-96 h-96 bg-blue-600/10 rounded-full blur-3xl" />
+      </div>
+
       {/* Sidebar */}
-      <aside className="w-full md:w-64 bg-slate-900/80 backdrop-blur-xl border-b md:border-b-0 md:border-r border-slate-800 p-4 flex flex-col justify-between print:hidden">
+      <aside className="relative z-10 w-full md:w-64 bg-slate-900/60 backdrop-blur-2xl border-b md:border-b-0 md:border-r border-white/10 p-4 flex flex-col justify-between print:hidden">
         <div>
-          <div className="flex items-center gap-3 px-2 py-3 mb-6">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center shadow-lg shadow-cyan-500/20">
+          <div className="flex items-center gap-3 px-2 py-2.5 mb-6">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center shadow-lg shadow-cyan-500/25">
               <Wifi className="w-5 h-5 text-white" />
             </div>
             <div>
-              <h1 className="font-bold text-base tracking-tight">EugineBill Lite</h1>
-              <p className="text-xs text-slate-400">Hotspot Manager</p>
+              <h1 className="font-bold text-base tracking-tight text-white">EugineBill Lite</h1>
+              <p className="text-[11px] text-cyan-400 font-medium">Client Lulut &bull; Hotspot</p>
             </div>
           </div>
 
-          <div className="mb-6">
-            <label className="block text-[11px] uppercase tracking-wider text-slate-400 mb-1.5 px-2">
-              Active Router
-            </label>
+          <div className="mb-6 bg-white/[0.03] border border-white/10 rounded-xl p-3">
+            <div className="flex items-center justify-between mb-1.5">
+              <span className="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">
+                Active Router
+              </span>
+              <span className={`w-2 h-2 rounded-full ${selectedRouter ? 'bg-emerald-400 shadow-[0_0_8px_#34d399]' : 'bg-slate-600'}`} />
+            </div>
             <select
               value={selectedRouterId}
               onChange={(e) => setSelectedRouterId(e.target.value)}
-              className="w-full bg-slate-800/90 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-cyan-500"
+              className="w-full bg-slate-950/80 border border-white/10 rounded-lg px-2.5 py-2 text-xs text-slate-100 focus:outline-none focus:ring-2 focus:ring-cyan-500"
             >
               {routers.length === 0 && <option value="">Belum ada router</option>}
               {routers.map((r) => (
@@ -329,29 +341,40 @@ export default function HomePage() {
               <button
                 key={item.key}
                 onClick={() => setActiveTab(item.key)}
-                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all ${
+                className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition-all ${
                   activeTab === item.key
-                    ? 'bg-cyan-500/15 text-cyan-400 border border-cyan-500/30'
-                    : 'text-slate-400 hover:text-slate-100 hover:bg-slate-800/60'
+                    ? 'bg-gradient-to-r from-cyan-500/20 to-blue-500/10 text-cyan-300 border border-cyan-500/30 shadow-sm'
+                    : 'text-slate-400 hover:text-slate-100 hover:bg-white/[0.04]'
                 }`}
               >
-                {item.icon}
-                {item.label}
+                <span className="flex items-center gap-3">
+                  {item.icon}
+                  {item.label}
+                </span>
+                {item.key === 'active' && activeUsers.length > 0 && (
+                  <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-cyan-500/20 text-cyan-300 font-semibold">
+                    {activeUsers.length}
+                  </span>
+                )}
               </button>
             ))}
           </nav>
         </div>
 
-        <div className="hidden md:block pt-4 border-t border-slate-800 text-xs text-slate-500 px-2">
-          Client Lulut Edition &bull; ROS v6 & v7
+        <div className="hidden md:block pt-4 border-t border-white/10 text-[11px] text-slate-500 px-2">
+          <div className="flex items-center gap-1.5 text-slate-400 mb-0.5">
+            <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+            <span>ROS v6 &amp; v7 Ready</span>
+          </div>
+          <span>v1.0.0 &bull; Local / VPS</span>
         </div>
       </aside>
 
       {/* Main Content */}
-      <main className="flex-1 p-4 md:p-8 overflow-y-auto">
+      <main className="relative z-10 flex-1 p-4 md:p-8 overflow-y-auto">
         {statusMsg && (
           <div
-            className={`mb-6 flex items-center gap-2 px-4 py-3 rounded-xl border text-sm print:hidden ${
+            className={`mb-6 flex items-center gap-2.5 px-4 py-3 rounded-xl border text-sm backdrop-blur-md print:hidden ${
               statusMsg.type === 'success'
                 ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
                 : 'bg-rose-500/10 border-rose-500/30 text-rose-300'
@@ -369,60 +392,199 @@ export default function HomePage() {
         {/* DASHBOARD */}
         {activeTab === 'dashboard' && (
           <div className="space-y-6">
-            <div className="flex items-center justify-between">
+            {/* Header */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <h2 className="text-2xl font-bold">Dashboard</h2>
+                <h2 className="text-2xl font-bold tracking-tight text-white">Hotspot Control Center</h2>
                 <p className="text-sm text-slate-400">
-                  {selectedRouter ? `${selectedRouter.name} (${selectedRouter.host})` : 'Pilih atau tambahkan router'}
+                  {selectedRouter
+                    ? `Terhubung ke ${selectedRouter.name} (${selectedRouter.host}:${selectedRouter.port})`
+                    : 'Tambahkan router MikroTik untuk mulai mengelola hotspot'}
                 </p>
               </div>
-              <button
-                onClick={fetchRouterData}
-                disabled={loading || !selectedRouterId}
-                className="flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-sm font-medium transition disabled:opacity-50"
-              >
-                <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
-                Refresh
-              </button>
+              <div className="flex items-center gap-2.5">
+                <button
+                  onClick={() => setActiveTab('generate')}
+                  className="flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white text-sm font-semibold shadow-lg shadow-cyan-500/20 transition"
+                >
+                  <Zap className="w-4 h-4" />
+                  Buat Voucher
+                </button>
+                <button
+                  onClick={fetchRouterData}
+                  disabled={loading || !selectedRouterId}
+                  className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 text-sm font-medium transition disabled:opacity-40"
+                >
+                  <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+                  Sync
+                </button>
+              </div>
             </div>
 
+            {/* Onboarding Banner if no router */}
+            {routers.length === 0 && (
+              <div className="bg-gradient-to-r from-cyan-500/15 via-blue-600/10 to-transparent border border-cyan-500/30 rounded-2xl p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div className="flex items-start gap-4">
+                  <div className="w-11 h-11 rounded-xl bg-cyan-500/20 border border-cyan-500/30 flex items-center justify-center shrink-0">
+                    <Server className="w-5 h-5 text-cyan-400" />
+                  </div>
+                  <div>
+                    <h3 className="font-semibold text-white">Belum ada Router MikroTik terhubung</h3>
+                    <p className="text-sm text-slate-300 mt-0.5">
+                      Hubungkan router Client Lulut (ROS v6 atau v7) via IP VPN atau lokal untuk mulai generate voucher.
+                    </p>
+                  </div>
+                </div>
+                <button
+                  onClick={() => setActiveTab('routers')}
+                  className="shrink-0 flex items-center gap-1.5 px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-sm transition"
+                >
+                  Tambah Router <ArrowUpRight className="w-4 h-4" />
+                </button>
+              </div>
+            )}
+
+            {/* 4 KPI Cards */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-5">
-                <div className="flex items-center justify-between text-slate-400 text-sm mb-2">
+              <div className="bg-white/[0.03] backdrop-blur-xl border border-white/10 rounded-2xl p-5 hover:border-cyan-500/30 transition">
+                <div className="flex items-center justify-between text-slate-400 text-xs font-medium uppercase tracking-wider mb-3">
                   <span>Active Users</span>
-                  <Wifi className="w-4 h-4 text-cyan-400" />
+                  <div className="p-2 rounded-lg bg-cyan-500/10 text-cyan-400">
+                    <Wifi className="w-4 h-4" />
+                  </div>
                 </div>
-                <div className="text-3xl font-bold">{activeUsers.length}</div>
-                <div className="text-xs text-slate-500 mt-1">Sedang online</div>
+                <div className="text-3xl font-bold text-white">{activeUsers.length}</div>
+                <div className="text-xs text-slate-400 mt-1">Perangkat sedang online</div>
               </div>
 
-              <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-5">
-                <div className="flex items-center justify-between text-slate-400 text-sm mb-2">
+              <div className="bg-white/[0.03] backdrop-blur-xl border border-white/10 rounded-2xl p-5 hover:border-amber-500/30 transition">
+                <div className="flex items-center justify-between text-slate-400 text-xs font-medium uppercase tracking-wider mb-3">
                   <span>CPU Load</span>
-                  <Cpu className="w-4 h-4 text-amber-400" />
+                  <div className="p-2 rounded-lg bg-amber-500/10 text-amber-400">
+                    <Cpu className="w-4 h-4" />
+                  </div>
                 </div>
-                <div className="text-3xl font-bold">{resource?.cpuLoad || '-'}</div>
-                <div className="text-xs text-slate-500 mt-1">{resource?.boardName || 'MikroTik'}</div>
+                <div className="text-3xl font-bold text-white">{resource?.cpuLoad || '—'}</div>
+                <div className="text-xs text-slate-400 mt-1">{resource?.boardName || 'Menunggu koneksi'}</div>
               </div>
 
-              <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-5">
-                <div className="flex items-center justify-between text-slate-400 text-sm mb-2">
-                  <span>Uptime</span>
-                  <Clock className="w-4 h-4 text-emerald-400" />
+              <div className="bg-white/[0.03] backdrop-blur-xl border border-white/10 rounded-2xl p-5 hover:border-emerald-500/30 transition">
+                <div className="flex items-center justify-between text-slate-400 text-xs font-medium uppercase tracking-wider mb-3">
+                  <span>Uptime Router</span>
+                  <div className="p-2 rounded-lg bg-emerald-500/10 text-emerald-400">
+                    <Clock className="w-4 h-4" />
+                  </div>
                 </div>
-                <div className="text-xl font-bold truncate">{resource?.uptime || '-'}</div>
-                <div className="text-xs text-slate-500 mt-1">ROS {resource?.version || '-'}</div>
+                <div className="text-2xl font-bold text-white truncate">{resource?.uptime || '—'}</div>
+                <div className="text-xs text-slate-400 mt-1">RouterOS {resource?.version || '—'}</div>
               </div>
 
-              <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-5">
-                <div className="flex items-center justify-between text-slate-400 text-sm mb-2">
-                  <span>Penjualan Hari Ini</span>
-                  <BarChart3 className="w-4 h-4 text-violet-400" />
+              <div className="bg-white/[0.03] backdrop-blur-xl border border-white/10 rounded-2xl p-5 hover:border-violet-500/30 transition">
+                <div className="flex items-center justify-between text-slate-400 text-xs font-medium uppercase tracking-wider mb-3">
+                  <span>Omzet Hari Ini</span>
+                  <div className="p-2 rounded-lg bg-violet-500/10 text-violet-400">
+                    <BarChart3 className="w-4 h-4" />
+                  </div>
                 </div>
-                <div className="text-2xl font-bold">
+                <div className="text-2xl font-bold text-white">
                   Rp {(reports?.today.revenue || 0).toLocaleString('id-ID')}
                 </div>
-                <div className="text-xs text-slate-500 mt-1">{reports?.today.count || 0} voucher terjual</div>
+                <div className="text-xs text-slate-400 mt-1">{reports?.today.count || 0} voucher terjual</div>
+              </div>
+            </div>
+
+            {/* 2-Column Rich Workspace */}
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              {/* Recent Voucher Batches */}
+              <div className="lg:col-span-2 bg-white/[0.03] backdrop-blur-xl border border-white/10 rounded-2xl p-5">
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="font-semibold text-white">Riwayat Generate Voucher</h3>
+                  <button
+                    onClick={() => setActiveTab('reports')}
+                    className="text-xs text-cyan-400 hover:text-cyan-300 font-medium"
+                  >
+                    Lihat Semua &rarr;
+                  </button>
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-sm text-left">
+                    <thead className="text-[11px] uppercase text-slate-400 border-b border-white/10">
+                      <tr>
+                        <th className="pb-2.5">Profile</th>
+                        <th className="pb-2.5">Router</th>
+                        <th className="pb-2.5">Qty</th>
+                        <th className="pb-2.5 text-right">Total</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-white/5">
+                      {(reports?.recentBatches || []).slice(0, 5).map((b) => (
+                        <tr key={b.id} className="hover:bg-white/[0.02]">
+                          <td className="py-3 font-medium text-slate-200">{b.profileName}</td>
+                          <td className="py-3 text-slate-400 text-xs">{b.router?.name}</td>
+                          <td className="py-3 text-slate-300">{b.quantity}</td>
+                          <td className="py-3 text-right font-medium text-emerald-400">
+                            Rp {b.totalPrice.toLocaleString('id-ID')}
+                          </td>
+                        </tr>
+                      ))}
+                      {(!reports?.recentBatches || reports.recentBatches.length === 0) && (
+                        <tr>
+                          <td colSpan={4} className="py-8 text-center text-slate-500 text-xs">
+                            Belum ada transaksi generate voucher.
+                          </td>
+                        </tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              {/* Quick Actions & Profiles */}
+              <div className="bg-white/[0.03] backdrop-blur-xl border border-white/10 rounded-2xl p-5 space-y-4">
+                <h3 className="font-semibold text-white">Akses Cepat (Mikhmon Flow)</h3>
+                <div className="space-y-2.5">
+                  <button
+                    onClick={() => setActiveTab('generate')}
+                    className="w-full flex items-center justify-between p-3 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 transition text-left"
+                  >
+                    <div className="flex items-center gap-3">
+                      <Ticket className="w-4 h-4 text-cyan-400" />
+                      <div>
+                        <div className="text-sm font-medium text-white">Generate &amp; Print</div>
+                        <div className="text-xs text-slate-400">Buat voucher massal</div>
+                      </div>
+                    </div>
+                    <ArrowUpRight className="w-4 h-4 text-slate-500" />
+                  </button>
+
+                  <button
+                    onClick={() => setActiveTab('active')}
+                    className="w-full flex items-center justify-between p-3 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 transition text-left"
+                  >
+                    <div className="flex items-center gap-3">
+                      <Users className="w-4 h-4 text-emerald-400" />
+                      <div>
+                        <div className="text-sm font-medium text-white">Monitor Active</div>
+                        <div className="text-xs text-slate-400">{activeUsers.length} user online</div>
+                      </div>
+                    </div>
+                    <ArrowUpRight className="w-4 h-4 text-slate-500" />
+                  </button>
+
+                  <button
+                    onClick={() => setActiveTab('routers')}
+                    className="w-full flex items-center justify-between p-3 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 transition text-left"
+                  >
+                    <div className="flex items-center gap-3">
+                      <HardDrive className="w-4 h-4 text-violet-400" />
+                      <div>
+                        <div className="text-sm font-medium text-white">Kelola Router</div>
+                        <div className="text-xs text-slate-400">{routers.length} router tersimpan</div>
+                      </div>
+                    </div>
+                    <ArrowUpRight className="w-4 h-4 text-slate-500" />
+                  </button>
+                </div>
               </div>
             </div>
           </div>
@@ -432,21 +594,21 @@ export default function HomePage() {
         {activeTab === 'generate' && (
           <div className="space-y-6">
             <div className="print:hidden">
-              <h2 className="text-2xl font-bold mb-1">Generate Voucher</h2>
+              <h2 className="text-2xl font-bold text-white mb-1">Generate Voucher</h2>
               <p className="text-sm text-slate-400">Buat voucher hotspot massal langsung ke MikroTik</p>
             </div>
 
             <form
               onSubmit={handleGenerateVouchers}
-              className="bg-slate-900/70 border border-slate-800 rounded-2xl p-6 grid grid-cols-1 md:grid-cols-3 gap-4 print:hidden"
+              className="bg-white/[0.03] backdrop-blur-xl border border-white/10 rounded-2xl p-6 grid grid-cols-1 md:grid-cols-3 gap-4 print:hidden"
             >
               <div>
-                <label className="block text-xs text-slate-400 mb-1">Profile Hotspot</label>
+                <label className="block text-xs text-slate-400 mb-1.5">Profile Hotspot</label>
                 <select
                   value={voucherForm.profileName}
                   onChange={(e) => setVoucherForm({ ...voucherForm, profileName: e.target.value })}
                   required
-                  className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm"
+                  className="w-full bg-slate-950/80 border border-white/10 rounded-xl px-3 py-2.5 text-sm"
                 >
                   {profiles.length === 0 && <option value="">-- Muat Profile --</option>}
                   {profiles.map((p) => (
@@ -458,59 +620,59 @@ export default function HomePage() {
               </div>
 
               <div>
-                <label className="block text-xs text-slate-400 mb-1">Jumlah Voucher</label>
+                <label className="block text-xs text-slate-400 mb-1.5">Jumlah Voucher</label>
                 <input
                   type="number"
                   min={1}
                   max={200}
                   value={voucherForm.quantity}
                   onChange={(e) => setVoucherForm({ ...voucherForm, quantity: Number(e.target.value) })}
-                  className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm"
+                  className="w-full bg-slate-950/80 border border-white/10 rounded-xl px-3 py-2.5 text-sm"
                 />
               </div>
 
               <div>
-                <label className="block text-xs text-slate-400 mb-1">Harga per Voucher (Rp)</label>
+                <label className="block text-xs text-slate-400 mb-1.5">Harga per Voucher (Rp)</label>
                 <input
                   type="number"
                   min={0}
                   value={voucherForm.pricePerUnit}
                   onChange={(e) => setVoucherForm({ ...voucherForm, pricePerUnit: Number(e.target.value) })}
-                  className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm"
+                  className="w-full bg-slate-950/80 border border-white/10 rounded-xl px-3 py-2.5 text-sm"
                 />
               </div>
 
               <div>
-                <label className="block text-xs text-slate-400 mb-1">Prefix</label>
+                <label className="block text-xs text-slate-400 mb-1.5">Prefix</label>
                 <input
                   type="text"
                   value={voucherForm.prefix}
                   onChange={(e) => setVoucherForm({ ...voucherForm, prefix: e.target.value })}
-                  className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm"
+                  className="w-full bg-slate-950/80 border border-white/10 rounded-xl px-3 py-2.5 text-sm"
                 />
               </div>
 
               <div>
-                <label className="block text-xs text-slate-400 mb-1">Panjang Kode</label>
+                <label className="block text-xs text-slate-400 mb-1.5">Panjang Kode</label>
                 <input
                   type="number"
                   min={4}
                   max={12}
                   value={voucherForm.length}
                   onChange={(e) => setVoucherForm({ ...voucherForm, length: Number(e.target.value) })}
-                  className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm"
+                  className="w-full bg-slate-950/80 border border-white/10 rounded-xl px-3 py-2.5 text-sm"
                 />
               </div>
 
               <div>
-                <label className="block text-xs text-slate-400 mb-1">Mode Login</label>
+                <label className="block text-xs text-slate-400 mb-1.5">Mode Login</label>
                 <select
                   value={voucherForm.mode}
                   onChange={(e) => setVoucherForm({ ...voucherForm, mode: e.target.value })}
-                  className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm"
+                  className="w-full bg-slate-950/80 border border-white/10 rounded-xl px-3 py-2.5 text-sm"
                 >
                   <option value="SAME">Username = Password</option>
-                  <option value="RANDOM">Username & Password Acak</option>
+                  <option value="RANDOM">Username &amp; Password Acak</option>
                 </select>
               </div>
 
@@ -518,7 +680,7 @@ export default function HomePage() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-sm font-semibold transition disabled:opacity-50"
+                  className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white text-sm font-semibold shadow-lg shadow-cyan-500/20 transition disabled:opacity-50"
                 >
                   <Plus className="w-4 h-4" />
                   {loading ? 'Generating...' : 'Generate Voucher'}
@@ -527,7 +689,7 @@ export default function HomePage() {
                   <button
                     type="button"
                     onClick={() => window.print()}
-                    className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 text-sm font-semibold transition"
+                    className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/[0.08] hover:bg-white/[0.12] border border-white/10 text-slate-100 text-sm font-semibold transition"
                   >
                     <Printer className="w-4 h-4" />
                     Print Voucher ({generatedVouchers.length})
@@ -541,13 +703,13 @@ export default function HomePage() {
                 {generatedVouchers.map((v, idx) => (
                   <div
                     key={idx}
-                    className="bg-slate-900 border border-slate-700 rounded-xl p-3 text-center print:bg-white print:text-black print:border-black"
+                    className="bg-slate-900/90 border border-dashed border-cyan-500/40 rounded-xl p-3 text-center print:bg-white print:text-black print:border-black"
                   >
                     <div className="text-[10px] uppercase tracking-wider text-cyan-400 print:text-black font-bold">
                       {selectedRouter?.hotspotName || 'WIFI HOTSPOT'}
                     </div>
-                    <div className="text-xs text-slate-400 print:text-gray-700 mb-1">{v.profile}</div>
-                    <div className="text-base font-mono font-bold tracking-wider bg-slate-950 print:bg-gray-100 py-1.5 rounded border border-slate-800 print:border-gray-300">
+                    <div className="text-xs text-slate-400 print:text-gray-700 mb-1.5">{v.profile}</div>
+                    <div className="text-base font-mono font-bold tracking-wider bg-slate-950 print:bg-gray-100 py-1.5 rounded-lg border border-white/10 print:border-gray-300">
                       {v.name}
                     </div>
                     {v.password !== v.name && (
@@ -555,7 +717,7 @@ export default function HomePage() {
                         Pass: {v.password}
                       </div>
                     )}
-                    <div className="text-[10px] text-slate-500 print:text-gray-600 mt-1">
+                    <div className="text-[10px] text-slate-400 print:text-gray-600 mt-1.5 font-medium">
                       Rp {voucherForm.pricePerUnit.toLocaleString('id-ID')}
                     </div>
                   </div>
@@ -569,17 +731,17 @@ export default function HomePage() {
         {activeTab === 'active' && (
           <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <h2 className="text-2xl font-bold">Active Users ({activeUsers.length})</h2>
+              <h2 className="text-2xl font-bold text-white">Active Users ({activeUsers.length})</h2>
               <button
                 onClick={fetchRouterData}
-                className="flex items-center gap-2 px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-sm"
+                className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 text-sm"
               >
                 <RefreshCw className="w-4 h-4" /> Refresh
               </button>
             </div>
-            <div className="bg-slate-900/70 border border-slate-800 rounded-2xl overflow-x-auto">
+            <div className="bg-white/[0.03] backdrop-blur-xl border border-white/10 rounded-2xl overflow-x-auto">
               <table className="w-full text-sm text-left">
-                <thead className="bg-slate-800/60 text-slate-400 text-xs uppercase">
+                <thead className="bg-white/[0.04] text-slate-400 text-xs uppercase">
                   <tr>
                     <th className="px-4 py-3">User</th>
                     <th className="px-4 py-3">IP Address</th>
@@ -588,24 +750,24 @@ export default function HomePage() {
                     <th className="px-4 py-3 text-right">Aksi</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-800">
+                <tbody className="divide-y divide-white/5">
                   {activeUsers.length === 0 && (
                     <tr>
-                      <td colSpan={5} className="px-4 py-8 text-center text-slate-500">
+                      <td colSpan={5} className="px-4 py-10 text-center text-slate-500">
                         Tidak ada user yang sedang aktif
                       </td>
                     </tr>
                   )}
                   {activeUsers.map((u) => (
-                    <tr key={u.id} className="hover:bg-slate-800/30">
-                      <td className="px-4 py-3 font-medium">{u.user}</td>
-                      <td className="px-4 py-3 font-mono text-xs">{u.address}</td>
-                      <td className="px-4 py-3 font-mono text-xs">{u.macAddress}</td>
-                      <td className="px-4 py-3">{u.uptime}</td>
+                    <tr key={u.id} className="hover:bg-white/[0.02]">
+                      <td className="px-4 py-3 font-medium text-white">{u.user}</td>
+                      <td className="px-4 py-3 font-mono text-xs text-slate-300">{u.address}</td>
+                      <td className="px-4 py-3 font-mono text-xs text-slate-400">{u.macAddress}</td>
+                      <td className="px-4 py-3 text-slate-300">{u.uptime}</td>
                       <td className="px-4 py-3 text-right">
                         <button
                           onClick={() => handleKickActive(u.id)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-rose-500/15 text-rose-400 hover:bg-rose-500/25 text-xs"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-400 hover:bg-rose-500/25 text-xs font-medium"
                         >
                           <LogOut className="w-3 h-3" /> Kick
                         </button>
@@ -622,17 +784,17 @@ export default function HomePage() {
         {activeTab === 'users' && (
           <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <h2 className="text-2xl font-bold">Hotspot Users ({hotspotUsers.length})</h2>
+              <h2 className="text-2xl font-bold text-white">Hotspot Users ({hotspotUsers.length})</h2>
               <button
                 onClick={fetchHotspotUsers}
-                className="flex items-center gap-2 px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-sm"
+                className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 text-sm"
               >
                 <RefreshCw className="w-4 h-4" /> Refresh
               </button>
             </div>
-            <div className="bg-slate-900/70 border border-slate-800 rounded-2xl overflow-x-auto">
+            <div className="bg-white/[0.03] backdrop-blur-xl border border-white/10 rounded-2xl overflow-x-auto">
               <table className="w-full text-sm text-left">
-                <thead className="bg-slate-800/60 text-slate-400 text-xs uppercase">
+                <thead className="bg-white/[0.04] text-slate-400 text-xs uppercase">
                   <tr>
                     <th className="px-4 py-3">Username</th>
                     <th className="px-4 py-3">Profile</th>
@@ -641,17 +803,17 @@ export default function HomePage() {
                     <th className="px-4 py-3 text-right">Aksi</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-800">
+                <tbody className="divide-y divide-white/5">
                   {hotspotUsers.map((u) => (
-                    <tr key={u.id} className="hover:bg-slate-800/30">
-                      <td className="px-4 py-3 font-mono font-medium">{u.name}</td>
-                      <td className="px-4 py-3">{u.profile}</td>
-                      <td className="px-4 py-3">{u.uptime}</td>
+                    <tr key={u.id} className="hover:bg-white/[0.02]">
+                      <td className="px-4 py-3 font-mono font-medium text-white">{u.name}</td>
+                      <td className="px-4 py-3 text-slate-300">{u.profile}</td>
+                      <td className="px-4 py-3 text-slate-300">{u.uptime}</td>
                       <td className="px-4 py-3 text-slate-400 text-xs">{u.comment}</td>
                       <td className="px-4 py-3 text-right">
                         <button
                           onClick={() => handleDeleteUser(u.id)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-rose-500/15 text-rose-400 hover:bg-rose-500/25 text-xs"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-400 hover:bg-rose-500/25 text-xs font-medium"
                         >
                           <Trash2 className="w-3 h-3" /> Hapus
                         </button>
@@ -667,27 +829,27 @@ export default function HomePage() {
         {/* REPORTS */}
         {activeTab === 'reports' && (
           <div className="space-y-6">
-            <h2 className="text-2xl font-bold">Sales Report</h2>
+            <h2 className="text-2xl font-bold text-white">Sales Report</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-5">
-                <div className="text-sm text-slate-400">Penjualan Hari Ini</div>
-                <div className="text-3xl font-bold mt-1">
+              <div className="bg-white/[0.03] backdrop-blur-xl border border-white/10 rounded-2xl p-5">
+                <div className="text-xs uppercase tracking-wider text-slate-400">Penjualan Hari Ini</div>
+                <div className="text-3xl font-bold text-white mt-1.5">
                   Rp {(reports?.today.revenue || 0).toLocaleString('id-ID')}
                 </div>
-                <div className="text-xs text-slate-500 mt-1">{reports?.today.count || 0} voucher</div>
+                <div className="text-xs text-slate-400 mt-1">{reports?.today.count || 0} voucher</div>
               </div>
-              <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-5">
-                <div className="text-sm text-slate-400">Penjualan Bulan Ini</div>
-                <div className="text-3xl font-bold mt-1">
+              <div className="bg-white/[0.03] backdrop-blur-xl border border-white/10 rounded-2xl p-5">
+                <div className="text-xs uppercase tracking-wider text-slate-400">Penjualan Bulan Ini</div>
+                <div className="text-3xl font-bold text-white mt-1.5">
                   Rp {(reports?.month.revenue || 0).toLocaleString('id-ID')}
                 </div>
-                <div className="text-xs text-slate-500 mt-1">{reports?.month.count || 0} voucher</div>
+                <div className="text-xs text-slate-400 mt-1">{reports?.month.count || 0} voucher</div>
               </div>
             </div>
 
-            <div className="bg-slate-900/70 border border-slate-800 rounded-2xl overflow-x-auto">
+            <div className="bg-white/[0.03] backdrop-blur-xl border border-white/10 rounded-2xl overflow-x-auto">
               <table className="w-full text-sm text-left">
-                <thead className="bg-slate-800/60 text-slate-400 text-xs uppercase">
+                <thead className="bg-white/[0.04] text-slate-400 text-xs uppercase">
                   <tr>
                     <th className="px-4 py-3">Tanggal</th>
                     <th className="px-4 py-3">Router</th>
@@ -696,16 +858,16 @@ export default function HomePage() {
                     <th className="px-4 py-3">Total</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-800">
+                <tbody className="divide-y divide-white/5">
                   {(reports?.recentBatches || []).map((b) => (
-                    <tr key={b.id}>
+                    <tr key={b.id} className="hover:bg-white/[0.02]">
                       <td className="px-4 py-3 text-xs text-slate-400">
                         {new Date(b.createdAt).toLocaleString('id-ID')}
                       </td>
-                      <td className="px-4 py-3">{b.router?.name}</td>
-                      <td className="px-4 py-3">{b.profileName}</td>
-                      <td className="px-4 py-3">{b.quantity}</td>
-                      <td className="px-4 py-3 font-medium">
+                      <td className="px-4 py-3 text-slate-200">{b.router?.name}</td>
+                      <td className="px-4 py-3 text-slate-300">{b.profileName}</td>
+                      <td className="px-4 py-3 text-slate-300">{b.quantity}</td>
+                      <td className="px-4 py-3 font-medium text-emerald-400">
                         Rp {b.totalPrice.toLocaleString('id-ID')}
                       </td>
                     </tr>
@@ -719,10 +881,10 @@ export default function HomePage() {
         {/* ROUTERS */}
         {activeTab === 'routers' && (
           <div className="space-y-6">
-            <h2 className="text-2xl font-bold">Router Management</h2>
+            <h2 className="text-2xl font-bold text-white">Router Management</h2>
             <form
               onSubmit={handleAddRouter}
-              className="bg-slate-900/70 border border-slate-800 rounded-2xl p-6 grid grid-cols-1 md:grid-cols-3 gap-4"
+              className="bg-white/[0.03] backdrop-blur-xl border border-white/10 rounded-2xl p-6 grid grid-cols-1 md:grid-cols-3 gap-4"
             >
               <input
                 type="text"
@@ -730,7 +892,7 @@ export default function HomePage() {
                 value={routerForm.name}
                 onChange={(e) => setRouterForm({ ...routerForm, name: e.target.value })}
                 required
-                className="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm"
+                className="bg-slate-950/80 border border-white/10 rounded-xl px-3 py-2.5 text-sm"
               />
               <input
                 type="text"
@@ -738,14 +900,14 @@ export default function HomePage() {
                 value={routerForm.host}
                 onChange={(e) => setRouterForm({ ...routerForm, host: e.target.value })}
                 required
-                className="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm"
+                className="bg-slate-950/80 border border-white/10 rounded-xl px-3 py-2.5 text-sm"
               />
               <input
                 type="number"
                 placeholder="Port API (8728)"
                 value={routerForm.port}
                 onChange={(e) => setRouterForm({ ...routerForm, port: e.target.value })}
-                className="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm"
+                className="bg-slate-950/80 border border-white/10 rounded-xl px-3 py-2.5 text-sm"
               />
               <input
                 type="text"
@@ -753,7 +915,7 @@ export default function HomePage() {
                 value={routerForm.username}
                 onChange={(e) => setRouterForm({ ...routerForm, username: e.target.value })}
                 required
-                className="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm"
+                className="bg-slate-950/80 border border-white/10 rounded-xl px-3 py-2.5 text-sm"
               />
               <input
                 type="password"
@@ -761,12 +923,12 @@ export default function HomePage() {
                 value={routerForm.password}
                 onChange={(e) => setRouterForm({ ...routerForm, password: e.target.value })}
                 required
-                className="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm"
+                className="bg-slate-950/80 border border-white/10 rounded-xl px-3 py-2.5 text-sm"
               />
               <select
                 value={routerForm.rosVersion}
                 onChange={(e) => setRouterForm({ ...routerForm, rosVersion: e.target.value })}
-                className="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm"
+                className="bg-slate-950/80 border border-white/10 rounded-xl px-3 py-2.5 text-sm"
               >
                 <option value="v7">RouterOS v7</option>
                 <option value="v6">RouterOS v6</option>
@@ -775,7 +937,7 @@ export default function HomePage() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="px-5 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-sm font-semibold transition"
+                  className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white text-sm font-semibold shadow-lg shadow-cyan-500/20 transition"
                 >
                   {loading ? 'Menyimpan...' : 'Simpan & Test Koneksi'}
                 </button>
@@ -786,10 +948,10 @@ export default function HomePage() {
               {routers.map((r) => (
                 <div
                   key={r.id}
-                  className="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 flex items-center justify-between"
+                  className="bg-white/[0.03] backdrop-blur-xl border border-white/10 rounded-2xl p-4 flex items-center justify-between"
                 >
                   <div>
-                    <div className="font-semibold flex items-center gap-2">
+                    <div className="font-semibold text-white flex items-center gap-2">
                       {r.name}
                       <span className="text-[10px] px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-400 border border-cyan-500/30">
                         {r.rosVersion.toUpperCase()}
