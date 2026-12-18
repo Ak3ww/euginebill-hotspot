@@ -1,0 +1,64 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String        @id @default(cuid())
+  username     String        @unique
+  passwordHash String
+  name         String
+  role         String        @default("KASIR") // ADMIN | KASIR
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  batches      VoucherBatch[]
+  transactions Transaction[]
+}
+
+model Router {
+  id          String        @id @default(cuid())
+  name        String
+  host        String
+  port        Int           @default(8728)
+  username    String
+  password    String        // Encrypted in app layer
+  rosVersion  String        @default("v7") // v6 | v7
+  hotspotName String?
+  dnsName     String?
+  isActive    Boolean       @default(true)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  batches     VoucherBatch[]
+}
+
+model VoucherBatch {
+  id           String        @id @default(cuid())
+  routerId     String
+  router       Router        @relation(fields: [routerId], references: [id], onDelete: Cascade)
+  userId       String
+  createdBy    User          @relation(fields: [userId], references: [id])
+  profileName  String
+  prefix       String        @default("")
+  quantity     Int
+  pricePerUnit Int           @default(0)
+  totalPrice   Int           @default(0)
+  mode         String        @default("SAME") // SAME (user=pass) | RANDOM (user!=pass)
+  createdAt    DateTime      @default(now())
+  transactions Transaction[]
+}
+
+model Transaction {
+  id          String       @id @default(cuid())
+  batchId     String
+  batch       VoucherBatch @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  userId      String
+  soldBy      User         @relation(fields: [userId], references: [id])
+  voucherCode String
+  profileName String
+  amount      Int
+  createdAt   DateTime     @default(now())
+}
